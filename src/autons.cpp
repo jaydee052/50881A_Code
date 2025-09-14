@@ -51,19 +51,45 @@ void default_constants() {
 
 void right_side_auton() {
   //Step 1: Start intake and drive 1.5 tiles to get 3 blocks from near goal
-  intake.move_velocity(DRIVE_SPEED); // Start intake
+  intake67.move_velocity(DRIVE_SPEED); // Start intake
   chassis.move_velocity(DRIVE_SPEED); // Drive velocity
-  intake.spin(fwd, DRIVE_SPEED); // Spin intake at full speed
+  intake67.spin(fwd, DRIVE_SPEED); // Spin intake at full speed
   pid_wait(500);
   chassis.odom_drive_set(1.5 * TILE, DRIVE_SPEED, true); // Drive 1.5 tiles forward
   chassis.odom_wait(); // Wait for the drive to finish
 
-  intake.move_velocity(0); // Stop intake
+  intake67.move_velocity(0); // Stop intake
 
   //Step 2: Turn to face the goal
   chassis.odom_turn_set(45_deg, TURN_SPEED); // Turn to face the goal
   chassis.odom_wait(); // Wait for the turn to finish
-  intake.move_velocity(DRIVE_SPEED); // Start intake again
+  intake67.move_velocity(DRIVE_SPEED); // Start intake again
+}
+
+void left_side_auton() {
+  intake67.move_velocity(DRIVE_SPEED); // Start intake
+  chassis.move_velocity(DRIVE_SPEED); // Drive velocity
+  intake67.spin(fwd, DRIVE_SPEED); // Spin intake at full speed
+  pid_wait(500);
+  chassis.odom_drive_set(1.5 * TILE, DRIVE_SPEED, true); // Drive 1.5 tiles forward
+  chassis.odom_wait(500); // Wait for the drive to finish
+
+  intake67.move_velocity(0); // Stop intake
+
+  chassis.pid_turn_set(45_deg, TURN_SPEED);
+  chassis.pid_drive_set(1.5 * TILE, DRIVE_SPEED, true);
+  chassis.pid_wait(500);
+
+  chassis.pid_drive_set(-0.5 * TILE, DRIVE_SPEED, true);
+  chassis.pid_wait(500);
+
+  chassis.turn_drive_set(180, TURN_SPEED);
+  chassis.pid_wait(500);
+
+}
+
+void max_pts_full() {
+  
 }
 
 ///

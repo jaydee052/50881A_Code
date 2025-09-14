@@ -23,6 +23,20 @@ ez::Drive chassis(
 ez::tracking_wheel horiz_tracker(8, 2.75, 4.0);  // This tracking wheel is perpendicular to the drive wheels
 ez::tracking_wheel vert_tracker(9, 2.75, 4.0);   // This tracking wheel is parallel to the drive wheels
 
+//controller
+pros::Controller master(pros::E_CONTROLLER_MASTER);
+
+// Three 600 RPM intake motors
+pros::Motor intake1(7, pros::E_MOTOR_GEARSET_06, false); // port 7
+pros::Motor intake2(8, pros::E_MOTOR_GEARSET_06, false); // port 8
+pros::Motor intake3(9, pros::E_MOTOR_GEARSET_06, false); // port 9
+
+// Two 200 RPM motors in a group
+pros::Motor intake6(10, pros::E_MOTOR_GEARSET_18, false); // port 10
+pros::Motor intake7(11, pros::E_MOTOR_GEARSET_18, false); // port 11
+pros::MotorGroup intake67({intake6, intake7});
+
+
 /**
  * Runs initialization code. This occurs as soon as the program is started.
  *
@@ -245,16 +259,41 @@ void opcontrol() {
     // Gives you some extras to make EZ-Template ezier
     ez_template_extras();
 
-    // chassis.opcontrol_tank();  // Tank control
     chassis.opcontrol_arcade_standard(ez::SPLIT);   // Standard split arcade
-    // chassis.opcontrol_arcade_standard(ez::SINGLE);  // Standard single arcade
-    // chassis.opcontrol_arcade_flipped(ez::SPLIT);    // Flipped split arcade
-    // chassis.opcontrol_arcade_flipped(ez::SINGLE);   // Flipped single arcade
-
-    // . . .
-    // Put more user control code here!
-    // . . .
-
+    // --- INTAKE CONTROLS ---
+    if (master.get_digital(DIGITAL_R1)) {
+      // R1 pressed
+      intake1.move_velocity(200);   // forward
+      intake2.move_velocity(200);   // forward
+      intake3.move_velocity(-200);  // reverse
+      intake67.move_velocity(-200); // reverse
+    }
+    else if (master.get_digital(DIGITAL_R2)) {
+      // R2 pressed
+      intake1.move_velocity(200);   // forward
+      intake2.move_velocity(-200);  // reverse
+      intake3.move_velocity(200);   // forward
+      intake67.move_velocity(-200); // reverse
+    }
+    else if (master.get_digital(DIGITAL_L1)) {
+      // L1 pressed
+      intake2.move_velocity(200);   // forward
+      intake3.move_velocity(200);   // forward
+    }
+    else if (master.get_digital(DIGITAL_L2)) {
+      // L2 pressed
+      intake1.move_velocity(-200);  // reverse
+      intake2.move_velocity(-200);  // reverse
+      intake3.move_velocity(200);   // forward
+      intake67.move_velocity(200);  // forward
+    }
+    else {
+      // If no button pressed, stop all motors
+      intake1.move_velocity(0);
+      intake2.move_velocity(0);
+      intake3.move_velocity(0);
+      intake67.move_velocity(0);
+    }
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
   }
 }
